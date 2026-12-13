@@ -48,7 +48,16 @@ export function describeTimer(t: Timer): string {
 const RADIUS = 88;
 const CIRC = 2 * Math.PI * RADIUS;
 
-export default function ExerciseTimer({ timer, onFinish }: { timer: Timer; onFinish?: () => void }) {
+export interface TimerReport {
+  kind: 'ready' | 'hold' | 'rest' | 'switch' | 'done';
+  side: number;
+  running: boolean;
+  started: boolean;
+}
+
+export default function ExerciseTimer({
+  timer, onFinish, onState,
+}: { timer: Timer; onFinish?: () => void; onState?: (s: TimerReport) => void }) {
   const phases = useMemo(() => buildPhases(timer), [timer]);
   const [index, setIndex] = useState(0);
   const [leftMs, setLeftMs] = useState(phases[0].secs * 1000);
@@ -136,6 +145,11 @@ export default function ExerciseTimer({ timer, onFinish }: { timer: Timer; onFin
   }
 
   const phase = phases[index];
+
+  // Tell the animated figure what the timer is doing.
+  useEffect(() => {
+    onState?.({ kind: done ? 'done' : phase.kind, side: phase.side, running, started });
+  }, [onState, done, phase.kind, phase.side, running, started]);
   const progress = done ? 1 : 1 - leftMs / (phase.secs * 1000);
   const seconds = Math.max(0, Math.ceil(leftMs / 1000));
   const kind: PhaseKind | 'done' = done ? 'done' : phase.kind;

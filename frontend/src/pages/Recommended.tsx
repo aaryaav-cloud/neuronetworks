@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { ApiError, api, type Checkin, type Plan, type PlanExercise } from '../api';
 import { useAuth } from '../auth';
 import ExerciseTimer, { describeTimer, formatDuration, totalSeconds } from '../components/ExerciseTimer';
+import ExerciseFigure, { type TimerState } from '../components/ExerciseFigure';
 import { Alert } from '../components/Fields';
 import { IMAGE_CREDIT, exerciseImage } from '../exerciseImages';
 import { MOODS, SYMPTOMS } from '../symptoms';
@@ -209,7 +210,7 @@ function Overview({ data, name, onBegin, onOpen }: { data: PlanState; name: stri
         {plan.exercises.map((ex, i) => (
           <li key={ex.id}>
             <button type="button" className="tile" onClick={() => onOpen(i)}>
-              <Picture ex={ex} size="thumb" />
+              <ExerciseFigure id={ex.id} name={ex.name} small />
               <span className="tile-body">
                 <span className="tile-step">Exercise {i + 1}</span>
                 <span className="tile-name">{ex.name}</span>
@@ -253,6 +254,8 @@ function ExerciseStep({
   onPrev: () => void; onNext: () => void; onJump: (i: number) => void;
 }) {
   const isLast = index === total - 1;
+  const [view, setView] = useState<'animation' | 'card'>('animation');
+  const [timerState, setTimerState] = useState<TimerState | undefined>(undefined);
 
   return (
     <section className="session">
@@ -275,8 +278,26 @@ function ExerciseStep({
 
       <div className="session-grid">
         <figure className="session-figure">
-          <Picture ex={ex} size="large" />
-          {exerciseImage(ex.id) && <figcaption>{IMAGE_CREDIT}</figcaption>}
+          <div className="view-toggle" role="group" aria-label="How to show this exercise">
+            <button type="button" aria-pressed={view === 'animation'} onClick={() => setView('animation')}>Animation</button>
+            <button type="button" aria-pressed={view === 'card'} onClick={() => setView('card')}>Card picture</button>
+          </div>
+          {view === 'animation' ? (
+            <>
+              <ExerciseFigure id={ex.id} name={ex.name} timer={timerState} />
+              <figcaption>
+                {timerState?.started
+                  ? 'The figure moves with the timer: into the position on Hold, back out on Relax.'
+                  : 'Press Start below and the figure will move with the timer.'}{' '}
+                A simplified guide; follow the steps and the card picture for exact positions.
+              </figcaption>
+            </>
+          ) : (
+            <>
+              <Picture ex={ex} size="large" />
+              {exerciseImage(ex.id) && <figcaption>{IMAGE_CREDIT}</figcaption>}
+            </>
+          )}
         </figure>
 
         <div className="session-side">
@@ -322,7 +343,7 @@ function ExerciseStep({
       </div>
 
       <div className="timer-panel">
-        <ExerciseTimer timer={ex.timer} />
+        <ExerciseTimer timer={ex.timer} onState={setTimerState} />
       </div>
 
       <div className="howto">
@@ -333,7 +354,7 @@ function ExerciseStep({
         <p className="breath-tip">{guidance.breathing}</p>
         {ex.tips.length > 0 && (
           <details className="tips">
-            <summary>Tips from the card</summary>
+            <summary>Tips</summary>
             <ul>{ex.tips.map((t, i) => <li key={i}>{t}</li>)}</ul>
           </details>
         )}

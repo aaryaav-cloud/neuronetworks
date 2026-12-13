@@ -412,3 +412,10 @@ a:hover { color: var(--accent-dark); }
 
 .calm-credit { padding: 24px max(16px, 4vw) 32px; border-top: 1px solid rgba(23, 49, 59, 0.08); }
 .calm-credit p { max-width: 1080px; margin: 0 auto; font-size: 0.8rem; line-height: 1.55; color: var(--muted); }
+
+/* ---------- Animated exercise figure ---------- */
+.figure { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 520px; border-radius: 26px; box-shadow: 0 2px 6px rgba(23, 49, 59, 0.06), 0 22px 50px rgba(23, 49, 59, 0.12); }
+.view-toggle { display: inline-flex; align-self: center; padding: 4px; gap: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.8); box-shadow: 0 1px 2px rgba(23, 49, 59, 0.08); }
+.view-toggle button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+.view-toggle button[aria-pressed="true"] { background: var(--ink); color: #FFFFFF; }
+.figure-small { border-radius: 0; box-shadow: none; max-height: none; aspect-ratio: 4 / 3; }
